@@ -1,0 +1,9 @@
+{
+  "environment": "staging",
+  "remotes": [
+    { "id": "mfe-dashboard", "name": "mfe_dashboard", "version": "0.1.0", "sdk": "^1.0.0", "entry": "/mfe/mfe-dashboard/0.1.0/mf-manifest.json" },
+    { "id": "mfe-catalog", "name": "mfe_catalog", "version": "0.1.0", "sdk": "^1.0.0", "entry": "/mfe/mfe-catalog/0.1.0/mf-manifest.json" },
+    { "id": "mfe-compute", "name": "mfe_compute", "version": "0.1.0", "sdk": "^1.0.0", "entry": "/mfe/mfe-compute/0.1.0/mf-manifest.json" }
+  ],
+  "flags": {}
+}

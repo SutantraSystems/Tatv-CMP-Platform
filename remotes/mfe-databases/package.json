@@ -1,0 +1,50 @@
+{
+  "name": "@tatv/mfe-databases",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Managed databases, replicas and endpoints",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@patternfly/react-core": "catalog:",
+    "@patternfly/react-icons": "catalog:",
+    "@patternfly/react-table": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tatv/api-clients": "workspace:*",
+    "@tatv/catalog": "workspace:*",
+    "@tatv/design-system": "workspace:*",
+    "@tatv/i18n": "workspace:*",
+    "@tatv/observability": "workspace:*",
+    "@tatv/resource-ui": "workspace:*",
+    "@tatv/shell-sdk": "workspace:*",
+    "i18next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-i18next": "catalog:",
+    "react-router-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tatv/test-utils": "workspace:*"
+  },
+  "tatv": {
+    "federation": {
+      "name": "mfe_databases",
+      "port": 4106,
+      "sdk": "^1.0.0"
+    }
+  },
+  "nx": {
+    "name": "mfe-databases",
+    "tags": [
+      "scope:tenant",
+      "type:remote"
+    ]
+  }
+}

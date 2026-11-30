@@ -1,0 +1,27 @@
+{
+  "name": "@tatv/ops-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Operator console labels shared by the operator remotes",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@patternfly/react-core": "catalog:",
+    "@tatv/api-clients": "workspace:*",
+    "react": "catalog:"
+  },
+  "nx": {
+    "name": "ops-ui",
+    "tags": [
+      "scope:operator",
+      "type:feature"
+    ]
+  }
+}

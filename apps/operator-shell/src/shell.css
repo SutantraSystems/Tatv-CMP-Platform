@@ -1,0 +1,21 @@
+/* Operator console: same design system, visibly different chrome so nobody mistakes it for the tenant portal. */
+.pf-v6-c-page .ops-masthead {
+  --pf-v6-c-masthead--BackgroundColor: #0f1c3f;
+  border-bottom: 3px solid #f0a020;
+  color: #fff;
+}
+.ops-brand { white-space: nowrap; font-weight: 800; font-size: 1.3rem; color: #fff; letter-spacing: -0.01em; }
+.ops-brand__sub { font-weight: 500; color: #9fb4ea; margin-left: 0.25rem; }
+.ops-powered { color: #c9d4f2; font-size: 0.85rem; }
+.pf-v6-c-page .ops-masthead .pf-v6-c-button.ops-signout {
+  --pf-v6-c-button--m-secondary--Color: #ffffff;
+  --pf-v6-c-button--m-secondary--BorderColor: #9fb4ea;
+  --pf-v6-c-button--m-secondary--hover--Color: #ffffff;
+  --pf-v6-c-button--m-secondary--hover--BorderColor: #ffffff;
+  --pf-v6-c-button--m-secondary--BackgroundColor: transparent;
+  --pf-v6-c-button--m-secondary--hover--BackgroundColor: rgba(255, 255, 255, 0.08);
+}
+.pf-v6-c-page .ops-masthead .pf-v6-c-masthead__main { min-width: max-content; }
+.pf-v6-c-page .ops-sidebar { --pf-v6-c-page__sidebar--BackgroundColor: #eef0f6; }
+.ops-avatar { background: #0f1c3f; }
+.ops-login .pf-v6-c-login__main-header { border-top: 4px solid #f0a020; }

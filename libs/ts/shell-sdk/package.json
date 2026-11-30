@@ -1,0 +1,29 @@
+{
+  "name": "@tatv/shell-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The contract between shells and remotes: remote module, shell context, events, live queries, compatibility",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "catalog:",
+    "@tatv/api-clients": "workspace:*",
+    "react": "catalog:",
+    "react-router-dom": "catalog:"
+  },
+  "nx": {
+    "name": "shell-sdk",
+    "tags": [
+      "scope:shared",
+      "type:sdk"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@tatv/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PatternFly 6 themed with Tatv Cloud tokens: global stylesheet, shared components and formatting",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/index.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@patternfly/react-core": "catalog:",
+    "@patternfly/react-icons": "catalog:",
+    "react": "catalog:"
+  },
+  "nx": {
+    "name": "design-system",
+    "tags": [
+      "scope:shared",
+      "type:ui"
+    ]
+  }
+}

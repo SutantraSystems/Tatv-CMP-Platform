@@ -1,0 +1,60 @@
+# Merge-request and main-branch checks (architecture §6.5). Every step is a workspace script, so the same
+# stages run unchanged on self-managed GitLab CE once decision D6 is taken.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'release/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Module boundaries
+        run: pnpm check:boundaries
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Build every shell and remote
+        run: pnpm build
+      - name: Shell-sdk compatibility
+        run: pnpm check:sdk
+      - name: Performance budgets
+        run: pnpm check:budgets
+
+      - name: End-to-end against the composed portal and console
+        run: |
+          pnpm compose
+          pnpm --filter @tatv/e2e exec playwright install --with-deps chromium
+          pnpm --filter @tatv/e2e run e2e
+        env:
+          CI: 'true'
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: composed-site
+          path: dist/composed

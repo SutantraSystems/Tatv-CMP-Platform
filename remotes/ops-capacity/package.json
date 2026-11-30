@@ -1,0 +1,48 @@
+{
+  "name": "@tatv/ops-capacity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Allocation against installed capacity per region, forecasts",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@patternfly/react-core": "catalog:",
+    "@patternfly/react-icons": "catalog:",
+    "@patternfly/react-table": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tatv/api-clients": "workspace:*",
+    "@tatv/catalog": "workspace:*",
+    "@tatv/charts": "workspace:*",
+    "@tatv/design-system": "workspace:*",
+    "@tatv/shell-sdk": "workspace:*",
+    "i18next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-i18next": "catalog:",
+    "react-router-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@tatv/test-utils": "workspace:*"
+  },
+  "tatv": {
+    "federation": {
+      "name": "ops_capacity",
+      "port": 4203,
+      "sdk": "^1.0.0"
+    }
+  },
+  "nx": {
+    "name": "ops-capacity",
+    "tags": [
+      "scope:operator",
+      "type:remote"
+    ]
+  }
+}

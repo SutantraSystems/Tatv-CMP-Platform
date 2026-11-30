@@ -1,0 +1,24 @@
+{
+  "name": "@tatv/api-clients",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contract types for the tenant and operator APIs (generated from OpenAPI in production), query keys, problem details",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint src"
+  },
+  "dependencies": {},
+  "nx": {
+    "name": "api-clients",
+    "tags": [
+      "scope:shared",
+      "type:data"
+    ]
+  }
+}

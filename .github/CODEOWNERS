@@ -1,0 +1,47 @@
+# Ownership per folder (architecture §6.4), following the team table in architecture §7.3.
+# The team handles must exist as GitHub teams in the organisation before they can be requested as reviewers.
+
+# Platform: tooling, build, pipeline, templates and the core libraries
+/package.json                         @SutantraSystems/platform
+/pnpm-workspace.yaml                  @SutantraSystems/platform
+/nx.json                              @SutantraSystems/platform
+/tools/                               @SutantraSystems/platform
+/platform/                            @SutantraSystems/platform
+/.github/                             @SutantraSystems/platform
+/libs/ts/api-clients/                 @SutantraSystems/platform
+/libs/ts/catalog/                     @SutantraSystems/platform @SutantraSystems/ordering-core
+/libs/ts/demo-api/                    @SutantraSystems/platform
+/libs/ts/test-utils/                  @SutantraSystems/platform
+
+# Frontend platform: shells, design system and the shell contract
+/apps/                                @SutantraSystems/frontend-platform
+/libs/ts/shell-sdk/                   @SutantraSystems/frontend-platform
+/libs/ts/shell-runtime/               @SutantraSystems/frontend-platform
+/libs/ts/design-system/               @SutantraSystems/frontend-platform
+/libs/ts/i18n/                        @SutantraSystems/frontend-platform
+/libs/ts/charts/                      @SutantraSystems/frontend-platform
+/libs/ts/schema-form/                 @SutantraSystems/frontend-platform
+/libs/ts/observability/               @SutantraSystems/frontend-platform @SutantraSystems/operations
+/e2e/                                 @SutantraSystems/frontend-platform
+
+# Tenant portal remotes
+/remotes/mfe-iam/                     @SutantraSystems/identity
+/remotes/mfe-catalog/                 @SutantraSystems/ordering-core
+/remotes/mfe-activity/                @SutantraSystems/ordering-core
+/remotes/mfe-dashboard/               @SutantraSystems/ordering-core
+/remotes/mfe-compute/                 @SutantraSystems/provisioning
+/remotes/mfe-network/                 @SutantraSystems/provisioning
+/remotes/mfe-storage/                 @SutantraSystems/provisioning
+/remotes/mfe-databases/               @SutantraSystems/provisioning
+/libs/ts/resource-ui/                 @SutantraSystems/provisioning
+/remotes/mfe-monitoring/              @SutantraSystems/operations
+
+# Operator console remotes
+/remotes/ops-revenue/                 @SutantraSystems/money
+/remotes/ops-monitoring/              @SutantraSystems/operations
+/remotes/ops-overview/                @SutantraSystems/operator
+/remotes/ops-tenants/                 @SutantraSystems/operator
+/remotes/ops-capacity/                @SutantraSystems/operator
+/remotes/ops-operations/              @SutantraSystems/operator
+/remotes/ops-governance/              @SutantraSystems/operator
+/libs/ts/ops-ui/                      @SutantraSystems/operator

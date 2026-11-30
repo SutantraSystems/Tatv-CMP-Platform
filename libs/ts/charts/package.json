@@ -1,0 +1,27 @@
+{
+  "name": "@tatv/charts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Charts with text alternatives: line, bar, area, trend, share and meter",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@patternfly/react-core": "catalog:",
+    "@tatv/design-system": "workspace:*",
+    "react": "catalog:"
+  },
+  "nx": {
+    "name": "charts",
+    "tags": [
+      "scope:shared",
+      "type:ui"
+    ]
+  }
+}

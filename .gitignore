@@ -1,11 +1,12 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build output (dist/apps, dist/remotes, dist/composed)
 dist/
-dist-preview/
-dist-preview-operator/
 *.tsbuildinfo
+
+# Nx cache and workspace data
+.nx/
 
 # Environment files and secrets (commit .env.example only)
 .env
@@ -14,10 +15,13 @@ dist-preview-operator/
 
 # Test output
 coverage/
+e2e/test-results/
+e2e/playwright-report/
 
 # Logs
 *.log
 npm-debug.log*
+pnpm-debug.log*
 
 # Editor and OS files
 .vscode/*

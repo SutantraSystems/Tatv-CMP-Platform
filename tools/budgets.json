@@ -1,0 +1,5 @@
+{
+  "$comment": "Performance budgets (architecture §5.5), gzipped kB, enforced in CI by tools/scripts/check-budgets.mjs. Shared singletons (React, React Router, PatternFly, TanStack Query, i18next, shell-sdk) are provided once by the shell, cached long-term and shared by every remote; they are reported separately and not counted against a remote.",
+  "shell": { "ownCodeKb": 200 },
+  "remote": { "startupKb": 50, "firstRouteKb": 150 }
+}

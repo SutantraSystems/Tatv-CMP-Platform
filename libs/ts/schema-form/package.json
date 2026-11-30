@@ -1,0 +1,32 @@
+{
+  "name": "@tatv/schema-form",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Catalog JSON Schema rendered as PatternFly form fields, with validation shared with the API",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@patternfly/react-core": "catalog:",
+    "@tatv/api-clients": "workspace:*",
+    "@tatv/design-system": "workspace:*",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@tatv/catalog": "workspace:*"
+  },
+  "nx": {
+    "name": "schema-form",
+    "tags": [
+      "scope:shared",
+      "type:ui"
+    ]
+  }
+}

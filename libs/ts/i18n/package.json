@@ -1,0 +1,26 @@
+{
+  "name": "@tatv/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "description": "i18next set-up, the common namespace (English, Hindi) and per-remote namespace registration",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "i18next": "catalog:",
+    "react-i18next": "catalog:"
+  },
+  "nx": {
+    "name": "i18n",
+    "tags": [
+      "scope:shared",
+      "type:sdk"
+    ]
+  }
+}

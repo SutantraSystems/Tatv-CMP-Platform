@@ -1,0 +1,23 @@
+packages:
+  - apps/*
+  - remotes/*
+  - libs/ts/*
+  - e2e
+
+# One version of every runtime dependency for the whole product (architecture §5.7).
+# Packages shared at run time through Module Federation are singletons pinned by the shells,
+# so every shell and remote must resolve exactly the same version: reference these with "catalog:".
+allowBuilds:
+  nx: true
+
+catalog:
+  '@patternfly/react-core': 6.2.2
+  '@patternfly/react-icons': 6.2.2
+  '@patternfly/react-table': 6.2.2
+  '@tanstack/react-query': 5.108.0
+  i18next: 24.2.3
+  react: 18.3.1
+  react-dom: 18.3.1
+  react-i18next: 15.4.1
+  react-router-dom: 7.18.5
+  '@module-federation/runtime': 2.9.3

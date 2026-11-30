@@ -1,0 +1,25 @@
+{
+  "name": "@tatv/catalog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Catalog model, quota demand, approval policy and indicative pricing",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@tatv/api-clients": "workspace:*"
+  },
+  "nx": {
+    "name": "catalog",
+    "tags": [
+      "scope:shared",
+      "type:data"
+    ]
+  }
+}

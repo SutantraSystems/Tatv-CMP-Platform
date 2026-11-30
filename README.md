@@ -1,13 +1,79 @@
-# Tatv Cloud — tenant portal and operator console prototypes
+# Tatv Cloud — tenant portal and operator console
 
-First frontend slice of the Sutantra Cloud Management Platform (CMP): the tenant portal, branded **Tatv Cloud**, built with the stack frozen in the architecture blueprint (Rev 0.4, section 12):
+Frontend of the Sutantra Cloud Management Platform (CMP), built as **micro-frontends** following *Tatv Cloud — Platform Architecture* v1.0 (sections 5 and 6):
 
-- React 18 + TypeScript (strict), built with Vite
-- PatternFly 6, themed through brand tokens (`src/brand.css`, `src/brand.ts`)
-- react-i18next with English and Hindi
-- Runs against an **in-browser mock of the CMP API** (`src/api/mock.ts`) with demo data, so no backend is needed yet
+- Two **shells** — the tenant portal (Tatv Cloud) and the internal operator console — each a thin host that loads its **remotes** at run time with **Module Federation 2.0**.
+- **16 remotes**, one per domain area, each with its own package, version, build and deployment: 9 for the tenant portal, 7 for the operator console.
+- **Shared libraries** compiled into the apps that use them: design system (PatternFly 6 themed with the Tatv tokens), API contracts, catalog model, charts, observability, schema-driven forms, i18n (English and Hindi), and the **shell-sdk** contract between shells and remotes.
+- One **pnpm + Nx monorepo**. React 18, TypeScript (strict), Vite 8 with `@module-federation/vite`, React Router 7, TanStack Query.
+- Runs against an **in-browser demo mode** of the CMP APIs, so no backend is needed yet. The shell owns the API instance and hands it to every remote through the shell context; replacing demo mode with the generated API client changes no remote.
 
-Layouts follow the CloudConsole wireframes (dashboard, all services, VM list, VM detail, create VM), adapted to the platform's decisions: tenants and projects, India-West and India-South regions, INR pricing, generic names only, quota and approvals.
+How it fits together, and why: [docs/architecture/micro-frontends.md](docs/architecture/micro-frontends.md). The decision record: [docs/adr/0001-micro-frontends.md](docs/adr/0001-micro-frontends.md).
+
+## Run
+
+Needs Node.js 22.18 or later and pnpm (`corepack enable`, or `npm install -g pnpm`; the version is pinned in `package.json`).
+
+```bash
+pnpm install
+pnpm dev:tenant        # tenant shell http://localhost:4100 and its 9 remotes (ports 4101–4109)
+pnpm dev:operator      # operator shell http://localhost:4200 and its 7 remotes (ports 4201–4207)
+pnpm preview           # build everything, compose it as in production, serve at http://localhost:4300
+```
+
+The first `dev` start takes a minute while each dev server pre-bundles its dependencies. You can run a shell with only some remotes; the missing ones show as "could not be loaded" and the rest keeps working.
+
+| Command | What it does |
+|---|---|
+| `pnpm build` | Builds both shells and all remotes, each independently, into `dist/apps` and `dist/remotes` |
+| `pnpm compose` | Lays the builds out as in production in `dist/composed/<app>/`: the shell, `remotes.json`, and each remote under `mfe/<name>/<version>/` |
+| `pnpm test` | Unit, component and contract tests in every project (Vitest) |
+| `pnpm e2e` | Builds, composes and runs the Playwright suite against the composed apps, with the production security headers |
+| `pnpm lint` / `pnpm typecheck` | ESLint (including module-boundary checks) and TypeScript, in every project |
+| `pnpm verify` | Everything CI runs: boundaries, lint, typecheck, test, build, shell-sdk compatibility and performance budgets |
+| `pnpm new:remote <name> …` | Golden path: creates a new remote with the contract, tests and build already in place |
+| `pnpm --filter @tatv/mfe-compute <script>` | Runs one project's script, for example `build`, `test` or `dev` |
+
+**Nx.** The workspace is configured for Nx (`nx.json`, project tags, caching, `nx affected`, Nx Release), which CI can use. All local commands use pnpm scripts and work without Nx. On Windows machines where Application Control (Smart App Control or WDAC) blocks unsigned native binaries, Nx cannot run, because its native module is blocked.
+
+## Layout
+
+```
+apps/
+  tenant-shell/        layout, session, organisation/project/region context, search, permalinks; loads mfe-*
+  operator-shell/      console chrome, operator session and role access; loads ops-*
+remotes/
+  mfe-dashboard  mfe-catalog  mfe-compute  mfe-network  mfe-storage
+  mfe-databases  mfe-iam  mfe-monitoring  mfe-activity
+  ops-overview  ops-tenants  ops-capacity  ops-revenue  ops-operations  ops-monitoring  ops-governance
+libs/ts/
+  shell-sdk/           the contract: RemoteModule, shell contexts, events, live queries, compatibility (run-time singleton)
+  shell-runtime/       shell-only: loads remotes from the manifest, error boundaries, navigation and routes
+  design-system/       global stylesheet (PatternFly 6 + Tatv tokens), shared components, formatting
+  api-clients/         tenant and operator API contracts, query keys, audit-chain verification
+  catalog/             catalog model, quota demand, approval policy, indicative pricing
+  i18n/                i18next set-up, the common namespace, per-remote namespaces
+  charts/  observability/  schema-form/
+  resource-ui/         Provisioning team: resource list, detail frame, lifecycle (tenant)
+  ops-ui/              operator labels (operator)
+  demo-api/            demo mode: in-browser tenant and operator APIs (shells and tests only)
+  test-utils/          render a remote inside a test shell; contract checks
+e2e/                   Playwright suite
+tools/                 shared Vite config, scripts (compose, serve, checks, new-remote), budgets
+platform/mfe-hosting/  nginx config for serving shells and remotes, example remote manifest
+docs/                  architecture notes and decision records
+```
+
+Each remote's `package.json` carries its federation name, dev port and the shell-sdk range it was built for (`tatv.federation`), plus its Nx tags. Its `src/module.tsx` declares its routes, navigation items, translations and, where relevant, its search provider and the resource pages it owns.
+
+## Adding a remote
+
+```bash
+pnpm new:remote mfe-ai --title "AI and GPU" --path ai --order 65 --owner AI
+pnpm install
+```
+
+The generator creates a remote that builds, tests and deploys on its own. Both shells pick it up automatically in `dev`, `compose` and the e2e suite. First record why it is a separate remote (architecture §4.1) in `docs/adr`, and add its owner to `.github/CODEOWNERS`. The architecture's `mfe-ai`, `mfe-billing` and `mfe-support` have no screens yet; they are created this way in increments 3–5.
 
 ## What works
 
@@ -28,14 +94,13 @@ Layouts follow the CloudConsole wireframes (dashboard, all services, VM list, VM
 | Databases | PostgreSQL as **Standalone** or **High availability** (primary + two synchronous standbys, automatic failover), plus **0–8 read replicas** (asynchronous, read-only, never promoted; more than 5 needs approval). Every instance counts toward price and quota. Separate **read-write** and **read-only** endpoints; a *Replicas and endpoints* tab lists instances by role, zone and lag, and lets you add or remove read replicas on a running database |
 | Monitoring and logs | KPIs (resources monitored, alerts firing, errors, log storage); **Metrics** per resource with 1h/6h/24h/7d ranges, hover read-out, thresholds and a table view, plus a CPU table for all compute; **Logs** from the activity trail, workload agent, Kubernetes events and database engines with search, severity and source filters, volume histogram, expandable JSON lines and live tail; **Alerts** firing and resolved, rules you can enable, disable and create. Each resource page also has Metrics and Logs tabs |
 
-The mock reproduces control-plane guarantees the UI must handle: writes return `202` with an operation; quota is reserved at request time and released on rejection; large and GPU sizes need approval; **nobody can approve their own request**; the same `Idempotency-Key` never creates two resources; errors are RFC 9457 problem details. Prices are indicative and exclude GST.
+Demo mode reproduces control-plane guarantees the UI must handle: writes return `202` with an operation; quota is reserved at request time and released on rejection; large and GPU sizes need approval; **nobody can approve their own request**; the same `Idempotency-Key` never creates two resources; errors are RFC 9457 problem details. Prices are indicative and exclude GST.
 
 Try it: sign in as **Ravi** (project operator) and decommission a VM; sign out, sign in as **Meera** (tenant admin) and approve it under *Activity and approvals*. Meera can then request permanent deletion, which **Asha** must approve.
 
+## Operator console
 
-## Operator console (`operator.html`)
-
-The internal console for Sutantra managed services and the partner's business team. Same design system and code base, **separate app**: in production it is served at an internal-only hostname (for example `ops.tatvcloud.internal`) on the management network, reached through PAM, signed in through the separate operator Keycloak, and calls the operator API (`/operator/v1`), which is never published on the public gateway. It visibly differs from the tenant portal (dark header, "Internal" badge, "powered by Sutantra").
+The internal console for Sutantra managed services and the partner's business team. It uses the same design system and libraries but is a **separate shell and set of remotes**. In production it is served at an internal-only hostname (for example `ops.tatvcloud.internal`) on the management network, reached through PAM, signed in through the separate operator Keycloak, and calls the operator API (`/operator/v1`), which is never published on the public gateway. It looks different from the tenant portal (dark header, "Internal" badge, "powered by Sutantra").
 
 | Area | Behaviour |
 |---|---|
@@ -54,43 +119,13 @@ Draft roles (final split follows the RACI): **Platform admin** (Sutantra; everyt
 
 Try it: sign in as **Priya** and request a quota change on a tenant, then as **Vikram** or **Anita** to approve it. **Rahul** onboards a tenant; a platform admin approves.
 
-## Run
+## Deployment
 
-```bash
-npm install
-npm run dev            # http://localhost:5173
-npm test               # unit tests (mock API behaviours, schema validation)
-npm run typecheck
-npm run build          # production build in dist/
-npm run build:preview           # tenant portal as one HTML file in dist-preview/
-npm run build:preview:operator  # operator console as one HTML file in dist-preview-operator/
-# npm run dev serves the portal at / and the console at /operator.html
-```
-
-## Run on GitHub Pages
-
-The workflow in `.github/workflows/pages.yml` type-checks, tests and builds the single-file preview on every push to `main`, then publishes it to GitHub Pages. One-time set-up: in the repository go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. The site appears at `https://<owner>.github.io/<repo>/`.
-
-Pages sites are public unless your GitHub plan supports private Pages, so use it for demos only.
-
-## Layout
-
-```
-src/
-  api/types.ts        API contract types (generated from OpenAPI in the real platform)
-  api/catalog.ts      catalog items with JSON Schema parameters
-  api/mock.ts         in-browser mock implementing CmpApi
-  components/         layout, schema-driven form, status labels
-  observability/      seeded dummy metrics and logs, line chart, log viewer (shared by both apps)
-  pages/              sign-in, dashboard, catalog, create, lists, detail, IAM, VPC, search, activity
-  i18n/               English and Hindi strings
-  session.tsx         signed-in user, organisation and project context
-```
+Each remote builds to content-hashed files plus `remoteEntry.js` and `mf-manifest.json`. CI publishes them unchanged to `/mfe/<name>/<version>/`. Each environment's `remotes.json` (kept in the GitOps repository) says which version of each remote its shells load, so rolling forward or back is a one-line manifest change and needs no rebuild. nginx serves everything from one origin with a strict Content Security Policy (`platform/mfe-hosting/`). `pnpm compose` produces the same layout locally. The checks run by `.github/workflows/ci.yml` are workspace scripts, so they move unchanged to GitLab CE (decision D6).
 
 ## Next steps
 
-- Replace the mock with the generated TypeScript client once the FastAPI service publishes its OpenAPI spec (`CmpApi` is the seam).
-- Real Keycloak OIDC sign-in; role-aware navigation.
-- Wire VPC self-service, Backup as a Service (Trilio), NoSQL engines and the inference API.
-- Billing page from the wireframes; wire Monitoring to VictoriaMetrics and OpenSearch per tenant plane.
-- Bundle Noto Devanagari locally; automated WCAG 2.1 AA checks (axe) in CI for GIGW 3.0.
+- Replace demo mode with the generated TypeScript clients once the services publish their OpenAPI specs (`CmpApi` and `OpsApi` in `@tatv/api-clients` are the seam), behind the session gateway (`/api`, decision D1).
+- Create `mfe-ai`, `mfe-billing` and `mfe-support` with `pnpm new:remote` when their increments start.
+- Upgrade to React 19 (frozen in the architecture) once PatternFly is upgraded to a release that supports it; PatternFly 6.2 supports React 17 and 18 only.
+- Wire Monitoring to VictoriaMetrics and OpenSearch per tenant plane; bundle Noto Devanagari locally; add axe checks to the e2e suite for WCAG 2.1 AA and GIGW 3.0.

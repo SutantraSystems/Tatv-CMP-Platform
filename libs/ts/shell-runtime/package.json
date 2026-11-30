@@ -1,0 +1,32 @@
+{
+  "name": "@tatv/shell-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shell-only runtime: loads remotes from the manifest, error boundaries, navigation and route assembly",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@module-federation/runtime": "catalog:",
+    "@patternfly/react-core": "catalog:",
+    "@patternfly/react-icons": "catalog:",
+    "@tatv/i18n": "workspace:*",
+    "@tatv/shell-sdk": "workspace:*",
+    "react": "catalog:",
+    "react-router-dom": "catalog:"
+  },
+  "nx": {
+    "name": "shell-runtime",
+    "tags": [
+      "scope:shared",
+      "type:shell"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "@tatv/test-utils",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test helpers: render a remote inside a test shell with the demo API",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@patternfly/react-core": "catalog:",
+    "@patternfly/react-icons": "catalog:",
+    "@patternfly/react-table": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tatv/api-clients": "workspace:*",
+    "@tatv/demo-api": "workspace:*",
+    "@tatv/i18n": "workspace:*",
+    "@tatv/shell-sdk": "workspace:*",
+    "@testing-library/react": "16.3.0",
+    "i18next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-i18next": "catalog:",
+    "react-router-dom": "catalog:"
+  },
+  "nx": {
+    "name": "test-utils",
+    "tags": [
+      "scope:shared",
+      "type:test-util"
+    ]
+  }
+}

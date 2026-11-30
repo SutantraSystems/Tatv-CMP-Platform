@@ -1,0 +1,9 @@
+/*
+ * The Tatv Cloud design system's global stylesheet: PatternFly 6 themed with the brand tokens.
+ * Each shell loads it once; remotes ship no global CSS (architecture §5.5) and use only these classes.
+ * PatternFly component styles arrive with the shared @patternfly/react-core module provided by the shell.
+ */
+@import '@patternfly/react-core/dist/styles/base.css';
+@import './brand.css';
+@import './observability.css';
+@import './operator.css';

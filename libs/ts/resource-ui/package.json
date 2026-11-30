@@ -1,0 +1,39 @@
+{
+  "name": "@tatv/resource-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Provisioning team: resource lists, resource detail frame and lifecycle actions shared by compute, storage and database remotes",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@patternfly/react-core": "catalog:",
+    "@patternfly/react-icons": "catalog:",
+    "@patternfly/react-table": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tatv/api-clients": "workspace:*",
+    "@tatv/catalog": "workspace:*",
+    "@tatv/charts": "workspace:*",
+    "@tatv/design-system": "workspace:*",
+    "@tatv/observability": "workspace:*",
+    "@tatv/shell-sdk": "workspace:*",
+    "i18next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-i18next": "catalog:",
+    "react-router-dom": "catalog:"
+  },
+  "nx": {
+    "name": "resource-ui",
+    "tags": [
+      "scope:tenant",
+      "type:feature"
+    ]
+  }
+}
