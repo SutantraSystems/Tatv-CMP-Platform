@@ -1,5 +1,5 @@
-# Merge-request and main-branch checks (architecture §6.5). Every step is a workspace script, so the same
-# stages run unchanged on self-managed GitLab CE once decision D6 is taken.
+# Merge-request and release-branch checks (architecture §6.5). Every step is an Nx or workspace command, so the
+# same stages run unchanged on self-managed GitLab CE once decision D6 is taken.
 name: CI
 
 on:
@@ -18,8 +18,14 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Nothing on main or a release branch may come from the Nx cache.
+      NX_SKIP_NX_CACHE: ${{ github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Nx compares a pull request with its target branch, which needs the history.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -29,14 +35,19 @@ jobs:
 
       - name: Module boundaries
         run: pnpm check:boundaries
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-
-      - name: Build every shell and remote
-        run: pnpm build
       - name: Shell-sdk compatibility
         run: pnpm check:sdk
+
+      - name: Lint, typecheck and test the projects a pull request affects
+        if: github.event_name == 'pull_request'
+        run: pnpm exec nx affected -t lint typecheck test --base=${{ github.event.pull_request.base.sha }} --head=HEAD
+      - name: Lint, typecheck and test every project
+        if: github.event_name != 'pull_request'
+        run: pnpm exec nx run-many -t lint typecheck test
+
+      # Always every shell and remote: the budgets and the end-to-end suite check the whole product.
+      - name: Build every shell and remote
+        run: pnpm build
       - name: Performance budgets
         run: pnpm check:budgets
 
@@ -45,8 +56,6 @@ jobs:
           pnpm compose
           pnpm --filter @tatv/e2e exec playwright install --with-deps chromium
           pnpm --filter @tatv/e2e run e2e
-        env:
-          CI: 'true'
 
       - uses: actions/upload-artifact@v4
         if: failure()

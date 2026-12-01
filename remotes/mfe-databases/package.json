@@ -20,7 +20,6 @@
     "@tatv/api-clients": "workspace:*",
     "@tatv/catalog": "workspace:*",
     "@tatv/design-system": "workspace:*",
-    "@tatv/i18n": "workspace:*",
     "@tatv/observability": "workspace:*",
     "@tatv/resource-ui": "workspace:*",
     "@tatv/shell-sdk": "workspace:*",

@@ -16,7 +16,6 @@
     "@patternfly/react-core": "catalog:",
     "@patternfly/react-icons": "catalog:",
     "@patternfly/react-table": "catalog:",
-    "@tanstack/react-query": "catalog:",
     "@tatv/api-clients": "workspace:*",
     "@tatv/catalog": "workspace:*",
     "@tatv/charts": "workspace:*",

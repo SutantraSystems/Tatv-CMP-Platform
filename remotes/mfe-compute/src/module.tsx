@@ -1,7 +1,7 @@
 import { ServerIcon } from '@patternfly/react-icons';
 import { ownedResourcePath, resourceSearch } from '@tatv/resource-ui';
 import { defineTenantRemote, lazyPage } from '@tatv/shell-sdk';
-import pkg from '../package.json';
+import { tatv } from '../package.json';
 import { translations } from './i18n';
 
 const VirtualMachines = lazyPage(() => import('./pages/VirtualMachines').then((m) => m.VirtualMachines));
@@ -13,7 +13,7 @@ const compute = { id: 'compute', label: 'nav.compute', icon: <ServerIcon /> };
 /** Virtual machines and Kubernetes clusters (owned by Provisioning). */
 export default defineTenantRemote({
   id: 'mfe-compute',
-  sdk: pkg.tatv.federation.sdk,
+  sdk: tatv.federation.sdk,
   translations,
   routes: [
     { path: '/vms', element: <VirtualMachines /> },

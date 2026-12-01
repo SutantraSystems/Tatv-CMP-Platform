@@ -1,7 +1,7 @@
 import { ThIcon } from '@patternfly/react-icons';
 import { CATALOG } from '@tatv/catalog';
 import { defineTenantRemote, lazyPage } from '@tatv/shell-sdk';
-import pkg from '../package.json';
+import { tatv } from '../package.json';
 import { translations } from './i18n';
 
 const Catalog = lazyPage(() => import('./pages/Catalog').then((m) => m.Catalog));
@@ -10,7 +10,7 @@ const CreateResource = lazyPage(() => import('./pages/CreateResource').then((m) 
 /** All services, marketplace listings, create forms from JSON Schema and estimates (owned by Ordering core). */
 export default defineTenantRemote({
   id: 'mfe-catalog',
-  sdk: pkg.tatv.federation.sdk,
+  sdk: tatv.federation.sdk,
   translations,
   routes: [
     { path: '/catalog', element: <Catalog /> },

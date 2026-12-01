@@ -1,6 +1,6 @@
 import { TachometerAltIcon } from '@patternfly/react-icons';
 import { defineTenantRemote, lazyPage } from '@tatv/shell-sdk';
-import pkg from '../package.json';
+import { tatv } from '../package.json';
 import { translations } from './i18n';
 
 const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashboard));
@@ -8,7 +8,7 @@ const Dashboard = lazyPage(() => import('./pages/Dashboard').then((m) => m.Dashb
 /** Overview, quota bars, approvals waiting and recent activity (owned by Ordering core). */
 export default defineTenantRemote({
   id: 'mfe-dashboard',
-  sdk: pkg.tatv.federation.sdk,
+  sdk: tatv.federation.sdk,
   translations,
   routes: [{ path: '/', element: <Dashboard /> }],
   nav: [{ id: 'dashboard', label: 'nav.dashboard', path: '/', order: 10, icon: <TachometerAltIcon /> }],

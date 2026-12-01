@@ -68,7 +68,6 @@ const files = {
           '@tanstack/react-query': C,
           '@tatv/api-clients': W,
           '@tatv/design-system': W,
-          ...(tenant ? { '@tatv/i18n': W } : {}),
           '@tatv/shell-sdk': W,
           i18next: C,
           react: C,
@@ -103,14 +102,14 @@ ${tenant ? `  const { t } = useTranslation('${id}');\n` : ''}  return (
 `,
   'src/module.tsx': `import { CubesIcon } from '@patternfly/react-icons';
 import { ${tenant ? 'defineTenantRemote' : 'defineOperatorRemote'}, lazyPage } from '@tatv/shell-sdk';
-import pkg from '../package.json';
+import { tatv } from '../package.json';
 ${tenant ? "import { translations } from './i18n';\n" : ''}
 const ${pascal} = lazyPage(() => import('./pages/${pascal}').then((m) => m.${pascal}));
 
 /** ${title} (owned by ${owner}). */
 export default ${tenant ? 'defineTenantRemote' : 'defineOperatorRemote'}({
   id: '${id}',
-  sdk: pkg.tatv.federation.sdk,
+  sdk: tatv.federation.sdk,
 ${tenant ? '  translations,\n' : ''}  routes: [{ path: '${path}', element: <${pascal} />${tenant ? '' : `, permission: '${key}'`} }],
   nav: [{ id: '${key}', label: '${tenant ? `nav.${key}` : title}', path: '${path}', order: ${order}, icon: <CubesIcon />${tenant ? '' : `, permission: '${key}'`} }],
 });

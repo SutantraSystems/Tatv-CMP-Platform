@@ -33,7 +33,7 @@ Remotes depend on the shell only through `@tatv/shell-sdk` (§5.3). Every remote
 ```ts
 defineTenantRemote({
   id: 'mfe-compute',                 // equals its entry in the remote manifest
-  sdk: pkg.tatv.federation.sdk,      // the shell-sdk range it was built for, e.g. "^1.0.0"
+  sdk: tatv.federation.sdk,          // the shell-sdk range it was built for, e.g. "^1.0.0"
   translations,                      // its i18next namespace, registered by the shell under its id
   routes: [{ path: '/vms', element: <VirtualMachines /> }, …],   // lazy pages, below its own prefix
   nav: [{ id: 'vms', label: 'nav.vms', path: '/vms', order: 40, group: compute }, …],
@@ -108,7 +108,10 @@ i18next is a singleton. Each remote ships its own namespace, named after the rem
 | Control-plane behaviour | demo API tests (quota, approvals, idempotency, audit chain) | `pnpm test` |
 | Shell-sdk compatibility | `tools/scripts/check-sdk-compat.mjs` | `pnpm check:sdk` |
 | Performance budgets (§5.5) | `tools/scripts/check-budgets.mjs`, limits in `tools/budgets.json` | `pnpm check:budgets` |
+| Federation build | a build fails on any Module Federation warning (`tools/build/vite.ts`) | `pnpm build` |
 | End to end | Playwright against the composed apps under the production CSP | `pnpm e2e` |
+
+Nx runs lint, typecheck, test and build (`nx.json`). In CI (`.github/workflows/ci.yml`), a pull request lints, typechecks and tests only the projects it affects, while `main` and `release/**` run every task without the cache. Every run builds all shells and remotes and passes the boundary, shell-sdk, budget and end-to-end gates, because those check the whole product. CI runs do not share a cache. If one is added, only protected branches may write to it, so that a pull request cannot change what a release reuses.
 
 ## Where this differs from the architecture document, and why
 
@@ -117,7 +120,7 @@ i18next is a singleton. Each remote ships its own namespace, named after the rem
 | React 19 (frozen) | React 18.3 | PatternFly 6.2, the frozen design system, supports React 17 and 18 only. Upgrade both together, separately from this change. |
 | Rsbuild, subject to provenance review (D2) | Vite 8 with `@module-federation/vite` | The document's fallback for D2. No provenance review was needed, the prototype already used Vite, and the loader is hidden behind the shell contract, so it can change later. |
 | 12 tenant remotes | 9 | `mfe-ai`, `mfe-billing` and `mfe-support` have no screens; they are generated when their increments start. |
-| Nx for tasks and boundaries | Nx configured; pnpm scripts and a tag-based checker run locally | Nx's native binary is blocked by Windows Application Control on some development machines. CI on Linux can use `pnpm nx:affected`. |
+| Nx for tasks and boundaries | Nx for tasks; a tag-based checker for boundaries | The checker applies the same rules to the same Nx tags, and pnpm's strict resolution already blocks undeclared imports. |
 | `can(permission, object): Promise<boolean>` (OpenFGA through the BFF) | Synchronous `can(permission)` | Permissions in the prototype are role-based and known at sign-in. Object-level OpenFGA checks will need the asynchronous form. |
 | `widgets` in the remote contract | Not yet | The dashboard does not show widgets from other remotes; add the field when it does. |
 | Subresource Integrity on remote bundles | Not yet | Module scripts loaded by the federation runtime need integrity support in the loader or an import map. CSP and immutable versioned paths are in place. |

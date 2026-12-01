@@ -5,36 +5,103 @@ Frontend of the Sutantra Cloud Management Platform (CMP), built as **micro-front
 - Two **shells** — the tenant portal (Tatv Cloud) and the internal operator console — each a thin host that loads its **remotes** at run time with **Module Federation 2.0**.
 - **16 remotes**, one per domain area, each with its own package, version, build and deployment: 9 for the tenant portal, 7 for the operator console.
 - **Shared libraries** compiled into the apps that use them: design system (PatternFly 6 themed with the Tatv tokens), API contracts, catalog model, charts, observability, schema-driven forms, i18n (English and Hindi), and the **shell-sdk** contract between shells and remotes.
-- One **pnpm + Nx monorepo**. React 18, TypeScript (strict), Vite 8 with `@module-federation/vite`, React Router 7, TanStack Query.
+- One monorepo: **pnpm** manages packages, **Nx** runs the tasks, **Module Federation** joins the apps in the browser. React 18, TypeScript (strict), Vite 8, React Router 7, TanStack Query.
 - Runs against an **in-browser demo mode** of the CMP APIs, so no backend is needed yet. The shell owns the API instance and hands it to every remote through the shell context; replacing demo mode with the generated API client changes no remote.
 
 How it fits together, and why: [docs/architecture/micro-frontends.md](docs/architecture/micro-frontends.md). The decision record: [docs/adr/0001-micro-frontends.md](docs/adr/0001-micro-frontends.md).
 
-## Run
+## Getting started
 
-Needs Node.js 22.18 or later and pnpm (`corepack enable`, or `npm install -g pnpm`; the version is pinned in `package.json`).
+You need **Node.js 22.18 or later** and **pnpm 12.23.0**. Nothing else is installed globally: Nx comes with the project.
 
 ```bash
-pnpm install
-pnpm dev:tenant        # tenant shell http://localhost:4100 and its 9 remotes (ports 4101–4109)
-pnpm dev:operator      # operator shell http://localhost:4200 and its 7 remotes (ports 4201–4207)
-pnpm preview           # build everything, compose it as in production, serve at http://localhost:4300
+npm install -g pnpm@12.23.0    # once per machine
+pnpm install                   # in the repository root
+pnpm dev:tenant                # tenant portal: http://localhost:4100
 ```
 
-The first `dev` start takes a minute while each dev server pre-bundles its dependencies. You can run a shell with only some remotes; the missing ones show as "could not be loaded" and the rest keeps working.
+| Start | Address | Includes |
+|---|---|---|
+| `pnpm dev:tenant` | http://localhost:4100 | Tenant shell and its 9 remotes (ports 4101–4109) |
+| `pnpm dev:operator` | http://localhost:4200 | Operator shell and its 7 remotes (ports 4201–4207) |
+| `pnpm preview` | http://localhost:4300 | Both apps built and composed as in production, under `/tenant/` and `/operator/` |
+
+Stop any of them with Ctrl+C. The first `dev` start takes a minute while each dev server pre-bundles its dependencies.
+
+To start a shell with only the remotes you are working on (the others show as "could not be loaded" and the rest keeps working):
+
+```bash
+pnpm --parallel --filter @tatv/tenant-shell --filter @tatv/mfe-dashboard --filter @tatv/mfe-iam run dev
+```
+
+## Commands
+
+Run every command from the repository root.
+
+### Whole workspace
 
 | Command | What it does |
 |---|---|
 | `pnpm build` | Builds both shells and all remotes, each independently, into `dist/apps` and `dist/remotes` |
+| `pnpm test` | Unit, component and contract tests (Vitest) |
+| `pnpm typecheck` | TypeScript |
+| `pnpm lint` | Module boundaries, then ESLint |
+| `pnpm verify` | Everything CI runs except the end-to-end suite. Run it before opening a pull request |
+| `pnpm e2e` | Builds, composes and runs the Playwright suite under the production security headers. The first time, run `pnpm --filter @tatv/e2e exec playwright install chromium` |
 | `pnpm compose` | Lays the builds out as in production in `dist/composed/<app>/`: the shell, `remotes.json`, and each remote under `mfe/<name>/<version>/` |
-| `pnpm test` | Unit, component and contract tests in every project (Vitest) |
-| `pnpm e2e` | Builds, composes and runs the Playwright suite against the composed apps, with the production security headers |
-| `pnpm lint` / `pnpm typecheck` | ESLint (including module-boundary checks) and TypeScript, in every project |
-| `pnpm verify` | Everything CI runs: boundaries, lint, typecheck, test, build, shell-sdk compatibility and performance budgets |
-| `pnpm new:remote <name> …` | Golden path: creates a new remote with the contract, tests and build already in place |
-| `pnpm --filter @tatv/mfe-compute <script>` | Runs one project's script, for example `build`, `test` or `dev` |
+| `pnpm serve:composed` | Serves `dist/composed` at http://localhost:4300 |
+| `pnpm check:boundaries`, `pnpm check:sdk`, `pnpm check:budgets` | Module boundaries, shell-sdk compatibility, performance budgets (budgets need a build) |
+| `pnpm new:remote <name> …` | Creates a new remote; see [Adding a remote](#adding-a-remote) |
 
-**Nx.** The workspace is configured for Nx (`nx.json`, project tags, caching, `nx affected`, Nx Release), which CI can use. All local commands use pnpm scripts and work without Nx. On Windows machines where Application Control (Smart App Control or WDAC) blocks unsigned native binaries, Nx cannot run, because its native module is blocked.
+`build`, `test`, `typecheck`, `lint` and `verify` run through Nx, which reuses the result of any task whose inputs have not changed.
+
+### One project, or only what you changed
+
+Nx is installed in the project, so put `pnpm` in front of it: `pnpm nx …`, not `nx …`.
+
+| Command | What it does |
+|---|---|
+| `pnpm nx test mfe-iam` | One task (`build`, `test`, `typecheck` or `lint`) for one project |
+| `pnpm nx run-many -t test -p mfe-iam mfe-network` | One task for several projects; patterns such as `"mfe-*"` work too |
+| `pnpm nx:affected --base=origin/release/v2.0` | Lints, typechecks, tests and builds only the projects your changes affect. `--base` is the branch you will merge into |
+| `pnpm nx show projects` | Lists all projects |
+| `pnpm nx show project mfe-iam` | Shows one project's tasks and settings |
+| `pnpm nx:graph` | Opens the project graph in the browser |
+| `pnpm nx build mfe-iam --skip-nx-cache` | Runs a task again even if its result is cached |
+| `pnpm nx reset` | Clears the Nx cache and stops its background process |
+
+### Without Nx
+
+If Windows Application Control (Smart App Control or WDAC) blocks Nx's native module on your machine, these run the same tasks through pnpm alone, for every project and without the cache:
+
+```bash
+pnpm lint:pnpm
+pnpm typecheck:pnpm
+pnpm test:pnpm
+pnpm build:pnpm
+```
+
+After `pnpm build:pnpm`, use `pnpm compose` and `pnpm serve:composed` in place of `pnpm preview`.
+
+## How the tools fit together
+
+| Tool | Job | Configured in |
+|---|---|---|
+| pnpm | Installs packages, links the workspace, pins one version of every shared dependency | `pnpm-workspace.yaml` |
+| Nx | Decides which lint, typecheck, test and build tasks to run and reuses unchanged results. It runs each task through pnpm, so both are needed | `nx.json`, and the `nx` section of each project's `package.json` |
+| Module Federation | Exposes each remote's module at build time and loads it in the browser at run time. Uses the official Vite plugin; Nx 24 has no federation of its own | `tools/build/vite.ts`, `libs/ts/shell-runtime/src/load-remotes.ts` |
+
+A build fails on any Module Federation warning, so that an incomplete build is never cached or published.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` and `release/**`:
+
+| | Pull request | `main` and `release/**` |
+|---|---|---|
+| Lint, typecheck, test | Projects the pull request affects | Every project, without the cache |
+| Build | Every shell and remote | Every shell and remote, without the cache |
+| Boundaries, shell-sdk, budgets, end to end | Always | Always |
 
 ## Layout
 
@@ -59,9 +126,11 @@ libs/ts/
   demo-api/            demo mode: in-browser tenant and operator APIs (shells and tests only)
   test-utils/          render a remote inside a test shell; contract checks
 e2e/                   Playwright suite
-tools/                 shared Vite config, scripts (compose, serve, checks, new-remote), budgets
+tools/                 shared Vite and Module Federation config, scripts (compose, serve, checks, new-remote), budgets
 platform/mfe-hosting/  nginx config for serving shells and remotes, example remote manifest
 docs/                  architecture notes and decision records
+nx.json                Nx task inputs, outputs and caching
+pnpm-workspace.yaml    workspace packages and the catalog of shared dependency versions
 ```
 
 Each remote's `package.json` carries its federation name, dev port and the shell-sdk range it was built for (`tatv.federation`), plus its Nx tags. Its `src/module.tsx` declares its routes, navigation items, translations and, where relevant, its search provider and the resource pages it owns.
@@ -71,9 +140,10 @@ Each remote's `package.json` carries its federation name, dev port and the shell
 ```bash
 pnpm new:remote mfe-ai --title "AI and GPU" --path ai --order 65 --owner AI
 pnpm install
+pnpm nx run-many -t lint typecheck test build -p mfe-ai
 ```
 
-The generator creates a remote that builds, tests and deploys on its own. Both shells pick it up automatically in `dev`, `compose` and the e2e suite. First record why it is a separate remote (architecture §4.1) in `docs/adr`, and add its owner to `.github/CODEOWNERS`. The architecture's `mfe-ai`, `mfe-billing` and `mfe-support` have no screens yet; they are created this way in increments 3–5.
+Names start with `mfe-` (tenant portal) or `ops-` (operator console); add `--dry-run` to see the files first. The generator creates a remote that builds, tests and deploys on its own. The matching shell picks it up automatically in `dev`, `compose` and the e2e suite. First record why it is a separate remote (architecture §4.1) in `docs/adr`, and add its owner to `.github/CODEOWNERS`. The architecture's `mfe-ai`, `mfe-billing` and `mfe-support` have no screens yet; they are created this way in increments 3–5.
 
 ## What works
 
@@ -121,7 +191,20 @@ Try it: sign in as **Priya** and request a quota change on a tenant, then as **V
 
 ## Deployment
 
-Each remote builds to content-hashed files plus `remoteEntry.js` and `mf-manifest.json`. CI publishes them unchanged to `/mfe/<name>/<version>/`. Each environment's `remotes.json` (kept in the GitOps repository) says which version of each remote its shells load, so rolling forward or back is a one-line manifest change and needs no rebuild. nginx serves everything from one origin with a strict Content Security Policy (`platform/mfe-hosting/`). `pnpm compose` produces the same layout locally. The checks run by `.github/workflows/ci.yml` are workspace scripts, so they move unchanged to GitLab CE (decision D6).
+Each remote builds to content-hashed files plus `remoteEntry.js` and `mf-manifest.json`. They are meant to be published unchanged to `/mfe/<name>/<version>/`. Each environment's `remotes.json` (kept in the GitOps repository) says which version of each remote its shells load, so rolling forward or back is a one-line manifest change and needs no rebuild. nginx serves everything from one origin with a strict Content Security Policy (`platform/mfe-hosting/`). `pnpm compose` produces the same layout locally. CI does not publish yet: it uploads the composed site as a build artifact. Its checks are Nx and workspace commands, so they move unchanged to GitLab CE (decision D6).
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `nx: command not found` | Use `pnpm nx …`: Nx is installed in the project, not globally |
+| `pnpm: command not found` | `npm install -g pnpm@12.23.0`, then open a new terminal |
+| Nx cannot load its native module on Windows | Use the [commands without Nx](#without-nx) |
+| `Port … is already in use` | Another dev session is still running. Stop it with Ctrl+C in its terminal; ports are fixed |
+| `dev` looks out of date after changing `tools/build/vite.ts` or dependencies | Stop the dev session and start it again |
+| You suspect a cached result | `pnpm nx reset`, then run the command again |
+| A build fails with a `[Module Federation]` message | The message names the cause, for example a module that stopped loading for 120 seconds. Fix it or, on an overloaded machine, build again |
+| `nx affected` cannot find the base branch | `git fetch origin`, then pass `--base=origin/<branch>` |
 
 ## Next steps
 

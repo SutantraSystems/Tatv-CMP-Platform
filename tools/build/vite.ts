@@ -69,6 +69,40 @@ function sharedConfig(projectDir: string) {
   );
 }
 
+/** Federation options every shell and remote has in common. */
+function federationOptions(projectDir: string) {
+  return {
+    shared: sharedConfig(projectDir),
+    shareStrategy: 'loaded-first' as const,
+    dts: false,
+    // Seconds without parsing a module before the plugin gives up waiting. Its default, 10, is too short for busy CI machines.
+    moduleParseIdleTimeout: 120,
+  };
+}
+
+/**
+ * The federation plugin reports problems, such as giving up on module parsing, only through console.warn, and the
+ * build still succeeds. Fail it instead, so that a possibly incomplete build is never cached or published.
+ */
+function failOnFederationWarning(): Plugin {
+  const warn = console.warn;
+  let warning: string | undefined;
+  return {
+    name: 'tatv:fail-on-federation-warning',
+    apply: 'build',
+    buildStart() {
+      console.warn = (...args: unknown[]) => {
+        if (String(args[0]).startsWith('[Module Federation]')) warning ??= String(args[0]);
+        warn(...args);
+      };
+    },
+    buildEnd(error) {
+      console.warn = warn;
+      if (!error && warning) this.error(warning);
+    },
+  };
+}
+
 export function readProject(projectDir: string): ProjectPackage {
   return readJson<ProjectPackage>(join(projectDir, 'package.json'));
 }
@@ -155,17 +189,16 @@ export function defineRemoteConfig(projectDirUrl: string) {
     base: './',
     plugins: [
       react(),
+      failOnFederationWarning(),
       ...(isTest()
         ? []
         : federation({
             name: fed.name,
             filename: 'remoteEntry.js',
             exposes: { [REMOTE_EXPOSE]: './src/module.tsx' },
-            shared: sharedConfig(projectDir),
-            shareStrategy: 'loaded-first',
             publicPath: 'auto',
             manifest: true,
-            dts: false,
+            ...federationOptions(projectDir),
             // Use the shell's Module Federation runtime instead of bundling a copy into every remote.
             experiments: { externalRuntime: true },
           })),
@@ -189,14 +222,13 @@ export function defineShellConfig(projectDirUrl: string) {
     plugins: [
       react(),
       devRemoteManifest(shell.remotes),
+      failOnFederationWarning(),
       ...(isTest()
         ? []
         : federation({
             name: shell.name,
             remotes: {},
-            shared: sharedConfig(projectDir),
-            shareStrategy: 'loaded-first',
-            dts: false,
+            ...federationOptions(projectDir),
             // The one Module Federation runtime on the page, used by every remote.
             experiments: { provideExternalRuntime: true },
           })),

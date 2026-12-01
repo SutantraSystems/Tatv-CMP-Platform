@@ -21,7 +21,6 @@
     "@tatv/catalog": "workspace:*",
     "@tatv/charts": "workspace:*",
     "@tatv/design-system": "workspace:*",
-    "@tatv/i18n": "workspace:*",
     "@tatv/observability": "workspace:*",
     "@tatv/shell-sdk": "workspace:*",
     "i18next": "catalog:",

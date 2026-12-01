@@ -16,7 +16,7 @@ The tenant portal and operator console were two single-page apps in one Vite pro
 4. **One global stylesheet**, loaded by the shell before the app, keeps the original cascade. Remotes ship no global CSS.
 5. **Remotes own their routes** below their own prefix and link to each other through the URL. `/r/:id` is a shell-resolved permalink for resources.
 6. **Demo mode** (the former in-browser mock) lives in `@tatv/demo-api`, which only shells and tests may use. The shell hands the API to remotes through the shell context.
-7. **pnpm + Nx monorepo** in the layout of §6.3, with pnpm catalogs pinning one version of every shared dependency. Boundaries are enforced by pnpm's strict resolution, a tag-based checker and ESLint. Every task is also a plain pnpm script, because Nx's native binary is blocked on some Windows machines.
+7. **pnpm + Nx monorepo** in the layout of §6.3, with pnpm catalogs pinning one version of every shared dependency. pnpm manages packages and Nx runs the lint, typecheck, test and build tasks. Boundaries are enforced by pnpm's strict resolution, a tag-based checker and ESLint. Each of those tasks can also run through pnpm alone (`pnpm build:pnpm` and so on), because Windows Application Control blocks Nx's native module on some machines. Module Federation uses the official Vite plugin directly; Nx 24 has no federation of its own.
 8. **Delivery:** build once and publish to `/mfe/<name>/<version>/`. Each environment's `remotes.json` in GitOps selects the versions, and nginx serves everything from one origin with a strict CSP.
 
 ## Consequences

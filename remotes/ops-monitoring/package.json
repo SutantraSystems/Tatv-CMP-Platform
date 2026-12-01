@@ -19,7 +19,6 @@
     "@tanstack/react-query": "catalog:",
     "@tatv/api-clients": "workspace:*",
     "@tatv/charts": "workspace:*",
-    "@tatv/design-system": "workspace:*",
     "@tatv/observability": "workspace:*",
     "@tatv/shell-sdk": "workspace:*",
     "i18next": "catalog:",

@@ -281,18 +281,12 @@ importers:
       '@tatv/api-clients':
         specifier: workspace:*
         version: link:../../libs/ts/api-clients
-      '@tatv/catalog':
-        specifier: workspace:*
-        version: link:../../libs/ts/catalog
       '@tatv/demo-api':
         specifier: workspace:*
         version: link:../../libs/ts/demo-api
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/shell-runtime':
         specifier: workspace:*
         version: link:../../libs/ts/shell-runtime
@@ -471,9 +465,6 @@ importers:
       '@patternfly/react-table':
         specifier: 'catalog:'
         version: 6.2.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@tanstack/react-query':
-        specifier: 'catalog:'
-        version: 5.108.0(@types/react@18.3.23)(react@18.3.1)
       '@tatv/api-clients':
         specifier: workspace:*
         version: link:../api-clients
@@ -568,15 +559,6 @@ importers:
 
   libs/ts/test-utils:
     dependencies:
-      '@patternfly/react-core':
-        specifier: 'catalog:'
-        version: 6.2.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@patternfly/react-icons':
-        specifier: 'catalog:'
-        version: 6.2.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@patternfly/react-table':
-        specifier: 'catalog:'
-        version: 6.2.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.0(@types/react@18.3.23)(react@18.3.1)
@@ -595,18 +577,12 @@ importers:
       '@testing-library/react':
         specifier: 16.3.0
         version: 16.3.0(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.23))(@types/react@18.3.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      i18next:
-        specifier: 'catalog:'
-        version: 24.2.3(typescript@5.8.3)
       react:
         specifier: 'catalog:'
         version: 18.3.1
       react-dom:
         specifier: 'catalog:'
         version: 18.3.1(react@18.3.1)
-      react-i18next:
-        specifier: 'catalog:'
-        version: 15.4.1(i18next@24.2.3(typescript@5.8.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-router-dom:
         specifier: 'catalog:'
         version: 7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -631,9 +607,6 @@ importers:
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/shell-sdk':
         specifier: workspace:*
         version: link:../../libs/ts/shell-sdk
@@ -680,9 +653,6 @@ importers:
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/schema-form':
         specifier: workspace:*
         version: link:../../libs/ts/schema-form
@@ -732,9 +702,6 @@ importers:
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/resource-ui':
         specifier: workspace:*
         version: link:../../libs/ts/resource-ui
@@ -784,12 +751,6 @@ importers:
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
-      '@tatv/resource-ui':
-        specifier: workspace:*
-        version: link:../../libs/ts/resource-ui
       '@tatv/shell-sdk':
         specifier: workspace:*
         version: link:../../libs/ts/shell-sdk
@@ -836,9 +797,6 @@ importers:
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/observability':
         specifier: workspace:*
         version: link:../../libs/ts/observability
@@ -888,9 +846,6 @@ importers:
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/shell-sdk':
         specifier: workspace:*
         version: link:../../libs/ts/shell-sdk
@@ -940,9 +895,6 @@ importers:
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/observability':
         specifier: workspace:*
         version: link:../../libs/ts/observability
@@ -989,12 +941,6 @@ importers:
       '@tatv/catalog':
         specifier: workspace:*
         version: link:../../libs/ts/catalog
-      '@tatv/design-system':
-        specifier: workspace:*
-        version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/shell-sdk':
         specifier: workspace:*
         version: link:../../libs/ts/shell-sdk
@@ -1041,9 +987,6 @@ importers:
       '@tatv/design-system':
         specifier: workspace:*
         version: link:../../libs/ts/design-system
-      '@tatv/i18n':
-        specifier: workspace:*
-        version: link:../../libs/ts/i18n
       '@tatv/resource-ui':
         specifier: workspace:*
         version: link:../../libs/ts/resource-ui
@@ -1185,9 +1128,6 @@ importers:
       '@tatv/charts':
         specifier: workspace:*
         version: link:../../libs/ts/charts
-      '@tatv/design-system':
-        specifier: workspace:*
-        version: link:../../libs/ts/design-system
       '@tatv/observability':
         specifier: workspace:*
         version: link:../../libs/ts/observability

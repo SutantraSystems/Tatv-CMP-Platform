@@ -4,10 +4,10 @@
  * the shell and in every remote. Breaking changes need a new major version; remotes declare a compatible
  * range and the shell refuses remotes whose range does not include SDK_VERSION.
  */
-import pkg from '../package.json';
+import { version } from '../package.json';
 
 /** The shell-sdk version this build provides. */
-export const SDK_VERSION: string = pkg.version;
+export const SDK_VERSION: string = version;
 
 export { parseVersion, satisfies } from './compat';
 export {

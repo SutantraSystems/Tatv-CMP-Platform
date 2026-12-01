@@ -13,19 +13,14 @@
     "lint": "eslint src"
   },
   "dependencies": {
-    "@patternfly/react-core": "catalog:",
-    "@patternfly/react-icons": "catalog:",
-    "@patternfly/react-table": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tatv/api-clients": "workspace:*",
     "@tatv/demo-api": "workspace:*",
     "@tatv/i18n": "workspace:*",
     "@tatv/shell-sdk": "workspace:*",
     "@testing-library/react": "16.3.0",
-    "i18next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-i18next": "catalog:",
     "react-router-dom": "catalog:"
   },
   "nx": {
